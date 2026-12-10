@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { Task, UpdatedTask } from "../utils/types";
+import type { Task, UpdatedTask } from "../utils/types/taskTypes";
 
 interface taskContextType {
   tasks: Task[];
