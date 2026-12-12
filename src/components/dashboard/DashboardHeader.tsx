@@ -1,22 +1,22 @@
 import { Plus } from "lucide-react";
 import { formatLongDate, getGreeting } from "../../lib/format";
-import { Button } from "../ui/Button";
+import { Button } from "../customUi/Button";
+import { useUser } from "../../contexts/userContext";
 
 interface DashboardHeaderProps {
-  userName: string;
   todayCount: number;
   onAddTask: () => void;
 }
 
 // the onAddTask comes Homepage.tsx
 
-export function DashboardHeader({ userName, todayCount, onAddTask }: DashboardHeaderProps) {
+export function DashboardHeader({ todayCount, onAddTask }: DashboardHeaderProps) {
   const now = new Date();
   const message =
     todayCount === 0
       ? "Nothing is due today."
       : `You have ${todayCount} ${todayCount === 1 ? "task" : "tasks"} due today.`;
-
+  const{userName}=useUser()
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>

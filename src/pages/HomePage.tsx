@@ -6,7 +6,6 @@ import { StatCard } from "../components/dashboard/StatCard";
 import { TaskSection } from "../components/dashboard/TaskSection";
 import { TaskModal } from "../components/tasks/TaskModal";
 import type { TaskModalMode } from "../components/tasks/TaskModal";
-import { currentUser, taskStats, todayTasks, upcomingTasks } from "../data/mockData";
 import type { Task } from "../utils/types/taskTypes";
 import { useTask } from "../contexts/taskContext";
 import { getTodayTasks,getUpcomingTasks,getOverDueTask, getTotalTaskNumbers, getTotalTodoNumbers, getTotalOngoingNumbers, getTotalCompletedNumbers } from "../utils/taskHelpers";
@@ -25,7 +24,6 @@ export function HomePage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <DashboardHeader
-        userName={currentUser.name}
         todayCount={getTodayTasks(tasks).length}
         // onAddTask is used to indicate to show the taskModal. there is a button in DashboardHeader. onclicking that, it updates the state here.
         onAddTask={() => setModal({ mode: "add" })}

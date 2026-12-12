@@ -13,8 +13,8 @@ import type {
   TaskPriority,
   TaskStatus,
 } from "../../utils/types/taskTypes";
-import { Button } from "../ui/Button";
-import { Field, Input, Select, Textarea } from "../ui/Input";
+import { Button } from "../customUi/Button";
+import { Field, Input, Select, Textarea } from "../customUi/Input";
 import { useTask } from "../../contexts/taskContext";
 
 export type TaskModalMode = "add" | "edit";
@@ -213,6 +213,7 @@ export function TaskModal({ mode, task, onClose, onSubmit }: TaskModalProps) {
               <Input
                 id="task-due-date"
                 type="date"
+                 min={new Date().toLocaleDateString("en-CA")}
                 value={values.dueDate}
                 onChange={(e) => update("dueDate", e.target.value)}
                 className="pr-10 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0"

@@ -8,7 +8,7 @@ interface taskContextType {
   deleteTask: (id: string) => void;
 }
 
-export const taskContext = createContext<taskContextType | null>(null);
+const taskContext = createContext<taskContextType | null>(null);
 
 export const TaskProvider = taskContext.Provider;
 
