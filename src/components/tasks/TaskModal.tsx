@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
 import { Calendar, Flag, Pencil, Plus, X } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { priorityConfig, priorityOptions, statusConfig, statusOptions } from "../../lib/taskConfig";
+import {
+  priorityConfig,
+  priorityOptions,
+  statusConfig,
+  statusOptions,
+} from "../../lib/taskConfig";
 import type { TaskFormValues } from "../../utils/types/uiTypes";
-import type { Task,TaskPriority,TaskStatus } from "../../utils/types/taskTypes";
+import type {
+  Task,
+  TaskPriority,
+  TaskStatus,
+} from "../../utils/types/taskTypes";
 import { Button } from "../ui/Button";
 import { Field, Input, Select, Textarea } from "../ui/Input";
 import { useTask } from "../../contexts/taskContext";
-import { formatLongDate } from "../../lib/format";
-
 
 export type TaskModalMode = "add" | "edit";
 
@@ -21,7 +28,13 @@ interface TaskModalProps {
   onSubmit?: (values: TaskFormValues) => void;
 }
 
-const emptyValues: TaskFormValues = { title: "", description: "", priority: "low", status: "todo", dueDate: "" };
+const emptyValues: TaskFormValues = {
+  title: "",
+  description: "",
+  priority: "low",
+  status: "todo",
+  dueDate: "",
+};
 
 function getInitialValues(task?: Task): TaskFormValues {
   if (!task) return emptyValues;
@@ -37,10 +50,12 @@ function getInitialValues(task?: Task): TaskFormValues {
 // the onClose comes from HomePage as a prop
 /** One modal for both Add Task and Edit Task. Only the heading and the button label change. */
 export function TaskModal({ mode, task, onClose, onSubmit }: TaskModalProps) {
-  const [values, setValues] = useState<TaskFormValues>(() => getInitialValues(task));
+  const [values, setValues] = useState<TaskFormValues>(() =>
+    getInitialValues(task),
+  );
   const isEdit = mode === "edit";
   const HeadingIcon = isEdit ? Pencil : Plus;
-  const{addTask,tasks}=useTask();
+  const { addTask, updateTask } = useTask();
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -55,25 +70,35 @@ export function TaskModal({ mode, task, onClose, onSubmit }: TaskModalProps) {
     };
   }, [onClose]);
 
-  const update = <K extends keyof TaskFormValues>(key: K, value: TaskFormValues[K]) =>
-    setValues((prev) => ({ ...prev, [key]: value }));
+  const update = <K extends keyof TaskFormValues>(
+    key: K,
+    value: TaskFormValues[K],
+  ) => setValues((prev) => ({ ...prev, [key]: value }));
 
   const canSave = values.title.trim().length > 0;
 
-  const handleSubmit = (e:React.SubmitEvent) => {
+  const handleSubmit = (e: React.SubmitEvent) => {
     e.preventDefault();
-    if(!isEdit){
-      const newTask:Task={
-        id:crypto.randomUUID(),
-        title:values.title,
-        description:values.description,
-        priority:values.priority,
-        status:values.status,
-        dueDate:values.dueDate,
-        createdAt:new Date().toISOString().split("T")[0],
-        updatedAt:new Date().toISOString().split("T")[0],
-      }
-      addTask(newTask)
+    if (!isEdit) {
+      const newTask: Task = {
+        id: crypto.randomUUID(),
+        title: values.title,
+        description: values.description,
+        priority: values.priority,
+        status: values.status,
+        dueDate: values.dueDate?values.dueDate:new Date().toISOString().split("T")[0],
+        createdAt: new Date().toISOString().split("T")[0],
+        updatedAt: new Date().toISOString().split("T")[0],
+      };
+      addTask(newTask);
+    } else {
+      if (!task) return;
+      const updatedTask: Task = {
+        ...task,
+        ...values,
+        updatedAt: new Date().toISOString().split("T")[0],
+      };
+      updateTask(updatedTask, task.id);
     }
     onClose();
   };
@@ -96,7 +121,10 @@ export function TaskModal({ mode, task, onClose, onSubmit }: TaskModalProps) {
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-tint text-brand">
               <HeadingIcon className="h-4 w-4" aria-hidden="true" />
             </span>
-            <h2 id="task-modal-title" className="text-lg font-semibold text-ink">
+            <h2
+              id="task-modal-title"
+              className="text-lg font-semibold text-ink"
+            >
               {isEdit ? "Edit Task" : "Add New Task"}
             </h2>
           </div>
@@ -135,7 +163,11 @@ export function TaskModal({ mode, task, onClose, onSubmit }: TaskModalProps) {
             <p id="priority-label" className="text-sm font-medium text-ink">
               Priority
             </p>
-            <div role="radiogroup" aria-labelledby="priority-label" className="flex flex-wrap gap-2">
+            <div
+              role="radiogroup"
+              aria-labelledby="priority-label"
+              className="flex flex-wrap gap-2"
+            >
               {priorityOptions.map((option: TaskPriority) => {
                 const selected = values.priority === option;
                 return (
@@ -149,7 +181,9 @@ export function TaskModal({ mode, task, onClose, onSubmit }: TaskModalProps) {
                       "inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
                       priorityConfig[option].badge,
-                      selected ? "border-current" : "border-transparent opacity-70 hover:opacity-100",
+                      selected
+                        ? "border-current"
+                        : "border-transparent opacity-70 hover:opacity-100",
                     )}
                   >
                     <Flag className="h-3.5 w-3.5" aria-hidden="true" />

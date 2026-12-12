@@ -7,7 +7,7 @@ export function ProgressCard({ completed, total }: ProgressCardProps) {
   const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
 
   return (
-    <section aria-labelledby="progress-heading" className="rounded-xl border border-line bg-white p-5 shadow-card">
+    <section aria-labelledby="progress-heading" className="rounded-xl border border-line bg-white py-2 px-5 shadow-card">
       <div className="flex items-baseline justify-between">
         <h2 id="progress-heading" className="text-base font-semibold text-ink">
           Overall Progress
