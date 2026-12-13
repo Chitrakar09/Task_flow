@@ -5,8 +5,19 @@ import type { NavItemId } from "./utils/types/uiTypes.ts";
 import { MobileNav } from "./components/layout/MobileNav";
 import { Sidebar } from "./components/layout/Sidebar";
 import { HomePage } from "./pages/HomePage";
+import TaskListPage from "./pages/TaskListPage";
+import type { TaskPageType } from "./utils/types/taskListTypes.ts";
 import { UserProvider } from "./contexts/userContext.ts";
 import { UsernameModal } from "./components/layout/UsernameModal.tsx";
+// Sidebar / bottom nav ids that show the shared task list page.
+const taskListPages: Partial<Record<NavItemId, TaskPageType>> = {
+  "all-tasks": "all",
+  today: "today",
+  upcoming: "upcoming",
+  overdue: "overdue",
+  completed: "completed",
+};
+
 function App() {
   const [tasks, setTasks] = useState<Task[]>(() => {
     const storedTasks = localStorage.getItem("tasks");
@@ -72,6 +83,8 @@ function App() {
     setUserName(userName);
   }
 
+  const taskListPage = taskListPages[activeNav];
+
   return (
     <UserProvider value={{userName,setUsername}}>
       <TaskProvider value={{ tasks, addTask, updateTask, deleteTask }}>
@@ -80,7 +93,7 @@ function App() {
           <Sidebar activeId={activeNav} onSelect={setActiveNav} />
           <MobileNav activeId={activeNav} onSelect={setActiveNav} />
           <main className="lg:pl-64">
-            <HomePage />
+            {taskListPage ? <TaskListPage page={taskListPage} /> : <HomePage />}
           </main>
         </div>
       </TaskProvider>
