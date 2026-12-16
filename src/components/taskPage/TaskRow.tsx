@@ -52,7 +52,7 @@ function TaskDueDate({ task, page }: TaskDueDateProps) {
   const base = "inline-flex items-center gap-1.5 text-xs font-medium";
 
   // Completed page: show when it was finished (updatedAt stands in for that).
-  if (page === "completed") {
+  if (task.status === "completed") {
     return (
       <span
         className={cn(base, "text-done")}
@@ -76,8 +76,8 @@ function TaskDueDate({ task, page }: TaskDueDateProps) {
   }
 
   const days = daysFromToday(task.dueDate);
-
-  if (days < 0 && task.status !== "completed") {
+// why (&& task.status !== "completed") not required in if statement? because we already mentioned in line 55 if task.status===completed then do that. so no point to check if status is not completed. it can only be todo or ongoing.
+  if (days < 0) {
     const overdueDays = Math.abs(days);
     return (
       <span className={cn(base, "text-danger")}>

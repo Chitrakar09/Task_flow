@@ -8,10 +8,18 @@ import {
   Route,
 } from "react-router";
 import { RouterProvider } from "react-router/dom";
+import { HomePage } from './pages/HomePage.tsx';
+import TaskListPage from './pages/TaskListPage.tsx';
 
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<App />}>
+      <Route path="" element={<HomePage/>}/>
+      <Route path='all' element={<TaskListPage page={'all'}/>}/>
+      <Route path='today' element={<TaskListPage page={'today'}/>}/>
+      <Route path='upcoming' element={<TaskListPage page={'upcoming'}/>}/>
+      <Route path='overdue' element={<TaskListPage page={'overdue'}/>}/>
+      <Route path='completed' element={<TaskListPage page={'completed'}/>}/>
     </Route>,
   ),
 );
