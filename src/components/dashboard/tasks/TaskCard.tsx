@@ -1,7 +1,7 @@
-
 import { useEffect, useRef, useState } from "react";
 
 import {
+  AlertCircle,
   CalendarDays,
   CheckCircle2,
   Circle,
@@ -12,11 +12,13 @@ import {
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
-import { formatDueDate } from "../../lib/format";
-import { cn } from "../../lib/cn";
-import type { Task, TaskStatus } from "../../utils/types/taskTypes";
+import type { Task, TaskStatus } from "../../../utils/types/taskTypes";
+import { useTask } from "../../../contexts/taskContext";
+import { daysFromToday } from "../../taskPage/TaskRow";
+import { cn } from "../../../lib/cn";
 import { PriorityBadge, StatusBadge } from "./Badges";
-import { useTask } from "../../contexts/taskContext";
+import { formatDueDate } from "../../../lib/format";
+
 
 const statusIcons: Record<TaskStatus, { icon: LucideIcon; color: string }> = {
   todo: { icon: Circle, color: "text-todo" },
@@ -26,7 +28,7 @@ const statusIcons: Record<TaskStatus, { icon: LucideIcon; color: string }> = {
 
 interface TaskCardProps {
   task: Task;
-  isOverDueTask:boolean;
+  isOverDueTask: boolean;
   showDueDate?: boolean;
   onEdit?: (task: Task) => void;
 }
@@ -35,23 +37,26 @@ export function TaskCard({
   task,
   showDueDate = true,
   onEdit,
-  isOverDueTask
+  isOverDueTask,
 }: TaskCardProps) {
   const { icon: StatusIcon, color } = statusIcons[task.status];
-  const isCompleted = task.status === "completed";
+  const isCompleted = task.status === "completed"&& task.completedAt!=="";
 
-  const { updateTask,deleteTask } = useTask();
+  const { updateTask, deleteTask } = useTask();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  const days = daysFromToday(task.dueDate);
+  let overdueDays;
+  if (days < 0 && task.status !== "completed") {
+    overdueDays = Math.abs(days);
+  }
+
   // Close menu when clicking outside or pressing Escape
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(event.target as Node)
-      ) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setIsMenuOpen(false);
       }
     };
@@ -76,7 +81,8 @@ export function TaskCard({
       {
         ...task,
         status: isCompleted ? "todo" : "completed",
-        updatedAt: new Date().toISOString().split("T")[0],
+        updatedAt: new Date().toISOString(),
+        completedAt:isCompleted?"":new Date().toISOString()
       },
       task.id,
     );
@@ -89,12 +95,11 @@ export function TaskCard({
 
   const handleDelete = () => {
     setIsMenuOpen(false);
-    deleteTask(task.id)
+    deleteTask(task.id);
   };
 
   return (
     <article className="flex items-start gap-3 rounded-xl border border-line bg-white p-4 shadow-card transition-colors hover:bg-tint/50">
-
       {/* Quick Complete Button */}
       <button
         type="button"
@@ -128,12 +133,26 @@ export function TaskCard({
 
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
           <PriorityBadge priority={task.priority} />
-          <StatusBadge status={task.status} />
+          <StatusBadge task={task} status={task.status} />
 
           {showDueDate && task.dueDate && (
-            <span className={`inline-flex items-center gap-1 text-xs font-medium ${isOverDueTask?"text-danger":"text-muted"}`}>
-              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-              {formatDueDate(task.dueDate)}
+            <span
+              className={`inline-flex items-center gap-1 text-xs font-medium ${isOverDueTask ? "text-danger" : "text-muted"}`}
+            >
+              {isOverDueTask ? (
+                <>
+                  <AlertCircle
+                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  {formatDueDate(task.dueDate)} · {overdueDays}d overdue
+                </>
+              ) : (
+                <>
+                  <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                  {formatDueDate(task.dueDate)}
+                </>
+              )}
             </span>
           )}
         </div>

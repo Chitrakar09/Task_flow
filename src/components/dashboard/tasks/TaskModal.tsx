@@ -1,21 +1,12 @@
 import { useEffect, useState } from "react";
 import { Calendar, Flag, Pencil, Plus, X } from "lucide-react";
-import { cn } from "../../lib/cn";
-import {
-  priorityConfig,
-  priorityOptions,
-  statusConfig,
-  statusOptions,
-} from "../../lib/taskConfig";
-import type { TaskFormValues } from "../../utils/types/uiTypes";
-import type {
-  Task,
-  TaskPriority,
-  TaskStatus,
-} from "../../utils/types/taskTypes";
-import { Button } from "../customUi/Button";
-import { Field, Input, Select, Textarea } from "../customUi/Input";
-import { useTask } from "../../contexts/taskContext";
+import type { Task, TaskPriority, TaskStatus } from "../../../utils/types/taskTypes";
+import type { TaskFormValues } from "../../../utils/types/uiTypes";
+import { useTask } from "../../../contexts/taskContext";
+import { Field, Input, Select, Textarea } from "../../customUi/Input";
+import { priorityConfig, priorityOptions, statusConfig, statusOptions } from "../../../lib/taskConfig";
+import { cn } from "../../../lib/cn";
+import { Button } from "../../customUi/Button";
 
 export type TaskModalMode = "add" | "edit";
 
@@ -25,7 +16,6 @@ interface TaskModalProps {
   task?: Task;
   onClose: () => void;
   /** Called with the form values on submit. Connect your own logic here. */
-  onSubmit?: (values: TaskFormValues) => void;
 }
 
 const emptyValues: TaskFormValues = {
@@ -49,7 +39,7 @@ function getInitialValues(task?: Task): TaskFormValues {
 
 // the onClose comes from HomePage as a prop
 /** One modal for both Add Task and Edit Task. Only the heading and the button label change. */
-export function TaskModal({ mode, task, onClose, onSubmit }: TaskModalProps) {
+export function TaskModal({ mode, task, onClose }: TaskModalProps) {
   const [values, setValues] = useState<TaskFormValues>(() =>
     getInitialValues(task),
   );
@@ -87,8 +77,9 @@ export function TaskModal({ mode, task, onClose, onSubmit }: TaskModalProps) {
         priority: values.priority,
         status: values.status,
         dueDate: values.dueDate?values.dueDate:new Date().toISOString().split("T")[0],
-        createdAt: new Date().toISOString().split("T")[0],
-        updatedAt: new Date().toISOString().split("T")[0],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        completedAt:values.status==="completed"?new Date().toISOString():""
       };
       addTask(newTask);
     } else {
@@ -96,12 +87,16 @@ export function TaskModal({ mode, task, onClose, onSubmit }: TaskModalProps) {
       const updatedTask: Task = {
         ...task,
         ...values,
-        updatedAt: new Date().toISOString().split("T")[0],
+        updatedAt: new Date().toISOString(),
+        completedAt:(task.completedAt!==""&&values.status!=="completed")||(task.completedAt===""&&values.status!=="completed")?"":new Date().toISOString()
       };
       updateTask(updatedTask, task.id);
     }
     onClose();
   };
+
+  const today= new Date().toLocaleDateString("en-CA");
+  const minDueDate=task?.dueDate&&task.dueDate<today?task.dueDate:today;
 
   return (
     <div
@@ -213,7 +208,7 @@ export function TaskModal({ mode, task, onClose, onSubmit }: TaskModalProps) {
               <Input
                 id="task-due-date"
                 type="date"
-                 min={new Date().toLocaleDateString("en-CA")}
+                 min={minDueDate}
                 value={values.dueDate}
                 onChange={(e) => update("dueDate", e.target.value)}
                 className="pr-10 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0"

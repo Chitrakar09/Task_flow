@@ -7,9 +7,10 @@ export interface Task {
   description?: string;
   status: TaskStatus;
   priority: TaskPriority
-  dueDate?: string;
+  dueDate: string;
   createdAt: string;
   updatedAt: string;
+  completedAt:string;
 };
 
 export type UpdatedTask=Partial<Task>
