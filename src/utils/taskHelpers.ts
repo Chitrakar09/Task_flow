@@ -1,4 +1,4 @@
-import type { Task } from "./types/taskTypes";
+import type { Task, TaskStatus } from "./types/taskTypes";
 import type { TaskPriority } from "./types/taskTypes";
 
 const getTodayDate = (): string => {
@@ -19,20 +19,24 @@ export const getTodayTasks = (tasks: Task[]): Task[] => {
     low: 3,
   };
 
-  return tasks
-    .filter(
-      (task) =>
-        task.dueDate === todayDate
-    )
-    .sort((a, b) => {
-      // Prioritize ongoing tasks
-      if (a.status !== b.status) {
-        return a.status === "ongoing" ? -1 : 1;
-      }
+  const statusOrder: Record<TaskStatus, number> = {
+  ongoing: 1,
+  todo: 2,
+  completed: 3,
+};
 
-      // Prioritize higher-priority tasks
-      return priorityOrder[a.priority] - priorityOrder[b.priority];
-    })
+return tasks
+  .filter((task) => task.dueDate === todayDate)
+  .sort((a, b) => {
+    // First: Status
+    const statusDifference =
+      statusOrder[a.status] - statusOrder[b.status];
+
+    if (statusDifference !== 0) return statusDifference;
+
+    // Second: Priority
+    return priorityOrder[a.priority] - priorityOrder[b.priority];
+  });
 };
 
 export const getUpcomingTasks = (tasks: Task[]): Task[] => {

@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { EmptyState } from "../common/EmptyState";
-import { TaskCard } from "../tasks/TaskCard";
 import type { Task } from "../../utils/types/taskTypes";
+import { TaskCard } from "./tasks/TaskCard";
 
 interface TaskSectionProps {
   title: string;

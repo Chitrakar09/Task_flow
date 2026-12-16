@@ -4,13 +4,12 @@ import { DashboardHeader } from "../components/dashboard/DashboardHeader";
 import { ProgressCard } from "../components/dashboard/ProgressCard";
 import { StatCard } from "../components/dashboard/StatCard";
 import { TaskSection } from "../components/dashboard/TaskSection";
-import { TaskModal } from "../components/tasks/TaskModal";
-import type { TaskModalMode } from "../components/tasks/TaskModal";
 import type { Task } from "../utils/types/taskTypes";
 import { useTask } from "../contexts/taskContext";
 import { getTodayTasks,getUpcomingTasks,getOverDueTask, getTotalTaskNumbers, getTotalTodoNumbers, getTotalOngoingNumbers, getTotalCompletedNumbers } from "../utils/taskHelpers";
+import { TaskModal, type TaskModalMode } from "../components/dashboard/tasks/TaskModal";
 
-interface ModalState {
+export interface ModalState {
   mode: TaskModalMode;
   task?: Task;
 }

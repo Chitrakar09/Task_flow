@@ -22,9 +22,10 @@ type MockTaskInput = Pick<Task, "id" | "title" | "priority" | "status"> & {
 function makeTask({ due, created, updated, ...rest }: MockTaskInput): Task {
   return {
     ...rest,
-    dueDate: due === undefined ? undefined : dateFromToday(due),
+    dueDate: due === undefined ? "" : dateFromToday(due),
     createdAt: dateFromToday(created),
     updatedAt: dateFromToday(updated ?? created),
+    completedAt:dateFromToday(-7)
   };
 }
 
