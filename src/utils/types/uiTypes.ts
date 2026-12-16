@@ -10,10 +10,21 @@ export type NavItemId =
   | "completed"
   | "settings";
 
+ export type routeType =
+  | ""
+  | "all"
+  | "today"
+  | "upcoming"
+  | "overdue"
+  | "completed"
+  | "settings";
+
+
 export interface NavItem {
   id: NavItemId;
   label: string;
   icon: LucideIcon;
+  route:routeType
 }
 
 /** Shape of the Add / Edit Task form. Dates and text are plain strings. */
