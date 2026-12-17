@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { bottomNavItems, moreNavItems } from "../../data/navigation";
-import type { NavItemId } from "../../utils/types/uiTypes";
+import type { NavItem, NavItemId } from "../../utils/types/uiTypes";
+import { mainNavItems, settingsNavItem } from "./Sidebar";
+import { useNavigate } from "react-router";
 
 interface MobileNavProps {
   activeId: NavItemId;
@@ -47,10 +48,19 @@ const itemBase =
   "flex h-12 shrink-0 items-center justify-center rounded-full px-3.5 transition-colors duration-300 " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
 
-const itemState = (active: boolean) => (active ? "bg-brand text-white shadow-card" : "text-muted hover:bg-tint hover:text-brand");
+const itemState = (active: boolean) =>
+  active
+    ? "bg-brand text-white shadow-card"
+    : "text-muted hover:bg-tint hover:text-brand";
 
 /** Label that slides open next to the icon of the active item only. */
-function ItemLabel({ active, children }: { active: boolean; children: string }) {
+function ItemLabel({
+  active,
+  children,
+}: {
+  active: boolean;
+  children: string;
+}) {
   return (
     <span
       className={cn(
@@ -63,6 +73,18 @@ function ItemLabel({ active, children }: { active: boolean; children: string }) 
   );
 }
 
+/** Bottom bar (tablet/mobile): three primary destinations, the rest live under "More". */
+const bottomIds: NavItemId[] = ["dashboard", "all-tasks", "today"];
+
+export const bottomNavItems: NavItem[] = mainNavItems.filter((item) =>
+  bottomIds.includes(item.id),
+);
+
+export const moreNavItems: NavItem[] = [
+  ...mainNavItems.filter((item) => !bottomIds.includes(item.id)),
+  settingsNavItem,
+];
+
 /**
  * Floating bottom navigation for tablet and mobile (below lg).
  * White capsule matching the site cards: icons only, with the active item expanded into a labelled pill.
@@ -74,6 +96,7 @@ export function MobileNav({ activeId, onSelect }: MobileNavProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const moreActive = moreNavItems.some((item) => item.id === activeId);
   const hidden = scrolledDown && !moreOpen;
+  let navigate=useNavigate();
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -111,19 +134,24 @@ export function MobileNav({ activeId, onSelect }: MobileNavProps) {
             id="more-menu"
             className="absolute bottom-full right-0 mb-3 w-56 space-y-1 rounded-2xl border border-line bg-white p-2 shadow-[0_8px_24px_rgba(23,32,51,0.12)]"
           >
-            {moreNavItems.map(({ id, label, icon: Icon }) => (
+            {moreNavItems.map(({ id, label, icon: Icon,route }) => (
               <li key={id}>
                 <button
                   type="button"
-                  onClick={() => select(id)}
+                  onClick={() => {
+                    select(id);
+                    navigate(`/${route}`);
+                  }}
                   aria-current={activeId === id ? "page" : undefined}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
-                    activeId === id ? "bg-tint text-brand" : "text-ink hover:bg-tint",
+                    activeId === id
+                      ? "bg-tint text-brand"
+                      : "text-ink hover:bg-tint",
                   )}
                 >
-                  <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  <Icon className="h-4.5 w-4.5" aria-hidden="true" />
                   {label}
                 </button>
               </li>
@@ -135,13 +163,16 @@ export function MobileNav({ activeId, onSelect }: MobileNavProps) {
           aria-label="Primary"
           className="flex items-center justify-between rounded-full border border-line bg-white p-2 shadow-[0_8px_24px_rgba(23,32,51,0.14)]"
         >
-          {bottomNavItems.map(({ id, label, icon: Icon }) => {
+          {bottomNavItems.map(({ id, label, icon: Icon,route }) => {
             const active = activeId === id;
             return (
               <button
                 key={id}
                 type="button"
-                onClick={() => select(id)}
+               onClick={() => {
+                    select(id);
+                    navigate(`/${route}`);
+                  }}
                 aria-label={label}
                 aria-current={active ? "page" : undefined}
                 className={cn(itemBase, itemState(active))}

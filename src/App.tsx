@@ -74,6 +74,10 @@ function App() {
 }, []);
  */
 
+  const deleteAllTasks = (): void => {
+    setTasks([]);
+  };
+
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks));
   }, [tasks]);
@@ -84,9 +88,15 @@ function App() {
     setUserName(userName);
   };
 
+  useEffect(() => {
+    localStorage.setItem("userName", JSON.stringify(userName));
+  }, [userName]);
+
   return (
     <UserProvider value={{ userName, setUsername }}>
-      <TaskProvider value={{ tasks, addTask, updateTask, deleteTask }}>
+      <TaskProvider
+        value={{ tasks, addTask, updateTask, deleteTask, deleteAllTasks }}
+      >
         <div className="min-h-screen">
           {!userName && <UsernameModal />}
           <Sidebar activeId={activeNav} onSelect={setActiveNav} />
