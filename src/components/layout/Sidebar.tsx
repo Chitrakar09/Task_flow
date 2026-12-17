@@ -2,23 +2,41 @@ import { cn } from "../../lib/cn";
 import type { NavItem, NavItemId } from "../../utils/types/uiTypes";
 import { Logo } from "./Logo";
 import { useNavigate } from "react-router";
-import { AlertCircle, CalendarClock, CalendarDays, CheckCircle2, LayoutDashboard, ListChecks, Settings } from "lucide-react";
+import {
+  AlertCircle,
+  CalendarClock,
+  CalendarDays,
+  CheckCircle2,
+  LayoutDashboard,
+  ListChecks,
+  Settings,
+} from "lucide-react";
 
 interface SidebarProps {
   activeId: NavItemId;
   onSelect: (id: NavItemId) => void;
 }
 
-const mainNavItems: NavItem[] = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard,route:""},
-  { id: "all-tasks", label: "All Tasks", icon: ListChecks, route:"all"},
-  { id: "today", label: "Today", icon: CalendarDays, route:"today"},
-  { id: "upcoming", label: "Upcoming", icon: CalendarClock,route:"upcoming" },
-  { id: "overdue", label: "Overdue", icon: AlertCircle,route:"overdue" },
-  { id: "completed", label: "Completed", icon: CheckCircle2,route:"completed" },
+export const mainNavItems: NavItem[] = [
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, route: "" },
+  { id: "all-tasks", label: "All Tasks", icon: ListChecks, route: "all" },
+  { id: "today", label: "Today", icon: CalendarDays, route: "today" },
+  { id: "upcoming", label: "Upcoming", icon: CalendarClock, route: "upcoming" },
+  { id: "overdue", label: "Overdue", icon: AlertCircle, route: "overdue" },
+  {
+    id: "completed",
+    label: "Completed",
+    icon: CheckCircle2,
+    route: "completed",
+  },
 ];
 
-const settingsNavItem: NavItem = { id: "settings", label: "Settings", icon: Settings,route:"settings" };
+export const settingsNavItem: NavItem = {
+  id: "settings",
+  label: "Settings",
+  icon: Settings,
+  route: "settings",
+};
 
 const quickFilters = [
   { label: "Todo", dot: "bg-todo" },
@@ -81,7 +99,7 @@ export function Sidebar({ activeId, onSelect }: SidebarProps) {
             </li>
           ))}
         </ul>
-
+        {/* 
         <div className="mt-5 border-t border-line pt-5">
           <p className="px-3 text-xs font-medium text-muted">Quick filters</p>
           <ul className="mt-2 space-y-1">
@@ -100,7 +118,7 @@ export function Sidebar({ activeId, onSelect }: SidebarProps) {
               </li>
             ))}
           </ul>
-        </div>
+        </div> */}
       </nav>
 
       <div className="space-y-3 border-t border-line p-1">

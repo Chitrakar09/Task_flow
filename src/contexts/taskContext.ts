@@ -6,6 +6,7 @@ interface taskContextType {
   addTask: (task: Task) => void;
   updateTask: (updatedTask: UpdatedTask,id: string,) => void;
   deleteTask: (id: string) => void;
+  deleteAllTasks:()=>void;
 }
 
 const taskContext = createContext<taskContextType | null>(null);

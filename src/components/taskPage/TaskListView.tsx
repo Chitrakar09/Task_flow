@@ -5,7 +5,6 @@ import type {
   TaskListPageProps,
 } from "../../utils/types/taskListTypes";
 import { EmptyState } from "../common/EmptyState";
-import { taskListMock } from "../../data/taskListMock";
 import PageHeader from "./PageHeader";
 import TaskList from "./TaskList";
 import Pagination from "./Pagination";
